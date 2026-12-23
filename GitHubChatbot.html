@@ -1,0 +1,469 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admission Enquiry Assistant — Sant Shri Ashram Public School</title>
+  <style>
+    :root {
+      --primary: #1E40AF;
+      --primary-dark: #1E3A8A;
+      --teal: #0F766E;
+      --user-blue: #0F4C81;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #4B5563;
+      --danger: #B91C1C;
+      --border: #D1D5DB;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      height: 100dvh;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    .banner-title {
+      color: var(--primary-dark);
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+
+    .banner-sub {
+      color: var(--teal);
+      font-size: 1.15rem;
+      margin: 0 0 6px;
+    }
+
+    .banner-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin: 0 0 18px;
+    }
+
+    .msg {
+      margin-bottom: 16px;
+      white-space: pre-line;
+      font-size: 1rem;
+    }
+
+    .msg-user {
+      color: var(--user-blue);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .msg-bot {
+      color: var(--text);
+    }
+
+    .msg-fallback {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .fee-heading {
+      color: var(--primary-dark);
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 8px 0 10px;
+    }
+
+    .fee-section-title {
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 14px 0 10px;
+    }
+
+    .fee-row {
+      margin: 0 0 12px;
+      padding-left: 8px;
+      font-size: 1rem;
+    }
+
+    .fee-label {
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: #F9FAFB;
+      flex-shrink: 0;
+    }
+
+    .preset-btn {
+      border: 1px solid #9CA3AF;
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .preset-btn:active {
+      background: #E5E7EB;
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      flex-shrink: 0;
+    }
+
+    .input-bar input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #9CA3AF;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .input-bar input:focus {
+      border-color: var(--primary);
+    }
+
+    .send-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 0 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">Admission Enquiry Assistant</div>
+
+    <div id="chatArea" class="chat-area">
+      <div class="banner-title">Sant Shri Ashram Public School welcomes you</div>
+      <div class="banner-sub">How can I help you</div>
+      <div class="banner-desc">
+        I can answer admission questions on Science, Commerce, Humanities,
+        eligibility, Jaipur fees, and documents.
+      </div>
+    </div>
+
+    <div class="presets">
+      <button class="preset-btn" data-query="Which streams are available in Classes 11 and 12?">Streams</button>
+      <button class="preset-btn" data-query="What is the eligibility criteria for admission?">Eligibility</button>
+      <button class="preset-btn" data-query="What is the Jaipur fee structure for Classes 1 to 12?">Fees</button>
+      <button class="preset-btn" data-query="Which documents are required for admission?">Documents</button>
+    </div>
+
+    <form id="inputForm" class="input-bar">
+      <input id="queryInput" type="text" placeholder="Type your admission question..." autocomplete="off" />
+      <button type="submit" class="send-btn">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const SCHOOL_NAME = "Sant Shri Ashram Public School";
+    const FALLBACK_REPLY = "I didn't get you";
+
+    const JAIPUR_FEE_SECTIONS = [
+      {
+        title: "JAIPUR-D (Day Scholar)",
+        rows: [
+          ["Class 1", "20,836"],
+          ["Class 2", "23,836"],
+          ["Class 3", "26,836"],
+          ["Class 4", "27,436"],
+          ["Class 5", "28,036"],
+          ["Class 6", "28,636"],
+          ["Class 7", "29,236"],
+          ["Class 8", "29,836"],
+          ["Class 9", "30,436"],
+          ["Class 10", "31,036"],
+          ["11-Com", "33,144"],
+          ["11-Sci", "36,840"],
+          ["12-Com", "35,636"],
+          ["12-Sci", "39,644"],
+          ["12-Arts", "35,636"]
+        ]
+      },
+      {
+        title: "JAIPUR-H (Hosteller)",
+        rows: [
+          ["Class 1", "76,936"],
+          ["Class 2", "79,936"],
+          ["Class 3", "82,936"],
+          ["Class 4", "85,936"],
+          ["Class 5", "88,936"],
+          ["Class 6", "91,936"],
+          ["Class 7", "94,936"],
+          ["Class 8", "97,936"],
+          ["Class 9", "1,00,936"],
+          ["Class 10", "1,03,936"],
+          ["11-Com", "1,08,444"],
+          ["11-Sci", "1,11,940"],
+          ["12-Com", "1,10,936"],
+          ["12-Sci", "1,14,944"],
+          ["12-Arts", "1,13,944"]
+        ]
+      }
+    ];
+
+    const ADMISSION_QA = [
+      {
+        id: "welcome",
+        keywords: ["admission", "apply", "process", "form", "registration", "enroll"],
+        answer:
+          `Admissions at ${SCHOOL_NAME} are open for the upcoming session.\n` +
+          "You can collect the registration form from the school office or submit an enquiry during working hours."
+      },
+      {
+        id: "streams",
+        keywords: ["stream", "streams", "subject", "subjects", "11", "12", "course"],
+        answer: "Streams offered for Classes 11 and 12:\n• Science\n• Commerce\n• Humanities"
+      },
+      {
+        id: "eligibility",
+        keywords: ["eligibility", "eligible", "age", "criteria", "marks", "percentage", "qualify"],
+        answer:
+          "Eligibility depends on the class applied for:\n" +
+          "• Pre-primary / Primary: Age-appropriate norms and basic interaction.\n" +
+          "• Classes 6 to 9: Previous class report card and transfer verification.\n" +
+          "• Classes 11 and 12: Board/school academic record and stream-specific criteria."
+      },
+      {
+        id: "fees",
+        keywords: ["fee", "fees", "tuition", "cost", "charges", "payment", "installment", "jaipur", "admission fee"],
+        answer: null
+      },
+      {
+        id: "documents",
+        keywords: ["document", "documents", "certificate", "certificates", "tc", "birth", "aadhar", "photo"],
+        answer:
+          "Required documents for admission:\n" +
+          "• Birth certificate copy\n" +
+          "• Previous class mark sheet / report card\n" +
+          "• Transfer Certificate (TC), where applicable\n" +
+          "• Passport-size photographs and ID proof copies"
+      },
+      {
+        id: "timing",
+        keywords: ["timing", "timings", "time", "hours", "open", "schedule", "office"],
+        answer: "School and admission enquiry timings:\nMonday to Saturday, between 9:00 AM and 2:30 PM on working days."
+      },
+      {
+        id: "transport",
+        keywords: ["transport", "bus", "van", "route", "pickup", "drop"],
+        answer: "Bus and transport facility depends on route availability.\nPlease share your locality at the admission desk to confirm stop coverage."
+      },
+      {
+        id: "hostel",
+        keywords: ["hostel", "boarding", "stay", "residential", "room"],
+        answer: "Residential/hostel options vary by branch and seat availability.\nContact the admission office for current room and meal details."
+      },
+      {
+        id: "medium",
+        keywords: ["medium", "language", "english", "hindi"],
+        answer: "The primary medium of instruction is English, with language subjects as per curriculum."
+      },
+      {
+        id: "scholarship",
+        keywords: ["scholarship", "concession", "discount", "merit", "sibling"],
+        answer: "Fee concessions or merit considerations, if applicable for the session,\nare reviewed by the management upon submitting supporting documents."
+      },
+      {
+        id: "interaction",
+        keywords: ["test", "exam", "entrance", "interview", "interaction"],
+        answer: "Depending on the grade, students may have a brief interaction or foundational\nassessment to understand their current learning level."
+      },
+      {
+        id: "uniform",
+        keywords: ["uniform", "books", "book", "dress", "stationary", "stationery"],
+        answer: "Approved book lists and uniform guidelines are shared after admission confirmation."
+      },
+      {
+        id: "safety",
+        keywords: ["safety", "security", "cctv", "guard", "camera"],
+        answer: "Campus access controls, visitor logging, and supervision are maintained during school hours."
+      },
+      {
+        id: "labs",
+        keywords: ["lab", "labs", "computer", "science", "library", "sports"],
+        answer: "Students have access to computer and science labs, library resources, and sports activities."
+      },
+      {
+        id: "midterm",
+        keywords: ["transfer", "midterm", "mid", "session", "shift"],
+        answer: "Mid-session admissions are considered only if seats are available and TC/records are valid."
+      },
+      {
+        id: "contact",
+        keywords: ["contact", "phone", "number", "email", "address", "helpdesk"],
+        answer: `Visit the ${SCHOOL_NAME} admission office during working hours\nfor direct counselling and form verification.`
+      }
+    ];
+
+    const chatArea = document.getElementById("chatArea");
+    const inputForm = document.getElementById("inputForm");
+    const queryInput = document.getElementById("queryInput");
+
+    function tokenize(text) {
+      const cleaned = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      return new Set(cleaned.split(/\s+/).filter(Boolean));
+    }
+
+    function findBestAnswer(userText) {
+      const tokens = tokenize(userText);
+      if (tokens.size === 0) {
+        return { entry: null, reply: FALLBACK_REPLY, isFallback: true };
+      }
+
+      let bestEntry = null;
+      let bestScore = 0;
+
+      for (const entry of ADMISSION_QA) {
+        const keywords = new Set(entry.keywords);
+        let score = 0;
+        for (const token of tokens) {
+          if (keywords.has(token)) score += 1;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestEntry = entry;
+        }
+      }
+
+      if (!bestEntry || bestScore === 0) {
+        return { entry: null, reply: FALLBACK_REPLY, isFallback: true };
+      }
+
+      return { entry: bestEntry, reply: bestEntry.answer, isFallback: false };
+    }
+
+    function appendUserMessage(text) {
+      const el = document.createElement("div");
+      el.className = "msg msg-user";
+      el.textContent = `You: ${text}`;
+      chatArea.appendChild(el);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function appendBotMessage(text, isFallback = false) {
+      const el = document.createElement("div");
+      el.className = isFallback ? "msg msg-fallback" : "msg msg-bot";
+      el.textContent = `Bot: ${text}`;
+      chatArea.appendChild(el);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function appendJaipurFeeList() {
+      const container = document.createElement("div");
+      container.className = "msg";
+
+      const heading = document.createElement("div");
+      heading.className = "fee-heading";
+      heading.textContent = `Bot: ${SCHOOL_NAME} — Jaipur Fee Structure (2026-27)`;
+      container.appendChild(heading);
+
+      for (const section of JAIPUR_FEE_SECTIONS) {
+        const secTitle = document.createElement("div");
+        secTitle.className = "fee-section-title";
+        secTitle.textContent = section.title;
+        container.appendChild(secTitle);
+
+        for (const [label, amount] of section.rows) {
+          const row = document.createElement("div");
+          row.className = "fee-row";
+
+          const boldSpan = document.createElement("span");
+          boldSpan.className = "fee-label";
+          boldSpan.textContent = label;
+
+          row.appendChild(boldSpan);
+          row.appendChild(document.createTextNode(`: ${amount}`));
+          container.appendChild(row);
+        }
+      }
+
+      chatArea.appendChild(container);
+      // Scroll to the top of the newly inserted fee list, just like tkinter's reply_start
+      container.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function handleQuery(rawQuery) {
+      const cleaned = rawQuery.trim();
+      if (!cleaned) return;
+
+      appendUserMessage(cleaned);
+      const { entry, reply, isFallback } = findBestAnswer(cleaned);
+
+      if (entry && entry.id === "fees") {
+        appendJaipurFeeList();
+        return;
+      }
+
+      appendBotMessage(reply, isFallback);
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        handleQuery(btn.dataset.query || "");
+      });
+    });
+
+    inputForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = queryInput.value;
+      queryInput.value = "";
+      handleQuery(text);
+    });
+  </script>
+</body>
+</html>
